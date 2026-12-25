@@ -1,0 +1,7 @@
+{
+  "name": "Cap",
+  "slogan": "Garde le cap sur 2027",
+  "appId": "local.cap.app",
+  "dataDir": "CapDonnees",
+  "depot": "Ismalav/cap"
+}

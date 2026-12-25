@@ -1,0 +1,1 @@
+{ "appId": "local.cap.app", "appName": "Cap", "webDir": "dist", "android": { "backgroundColor": "#191919" } }

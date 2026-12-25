@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+:root{--bg:#fff;--fg:#2f2d29;--m:#6b6862;--b:rgba(55,53,47,.08);--e:#1d3557;--se:#fff}
+.dark{--bg:#262626;--fg:#e6e5e3;--m:#a3a19d;--b:rgba(255,255,255,.09);--e:#a9c7ee;--se:#14263f}
+*{box-sizing:border-box}body{margin:0;padding:10px;height:100vh;font:13px/1.4 "Segoe UI",sans-serif;color:var(--fg);overflow:hidden;user-select:none}
+.c{height:100%;background:var(--bg);border-radius:12px;box-shadow:0 5px 18px rgba(0,0,0,.3);padding:11px 14px;display:flex;flex-direction:column;transition:transform .25s,opacity .25s;transform:translateX(60px);opacity:0}
+.c.la{transform:none;opacity:1}small{color:var(--m)}b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+p{margin:0;color:var(--m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+div div{margin-top:auto;display:flex;gap:6px}button{flex:1;border:0;border-radius:7px;padding:6px;font:inherit;color:inherit;background:var(--b);cursor:pointer}button:first-child{background:var(--e);color:var(--se)}
+@media(prefers-reduced-motion:reduce){.c{transition:none}}
+</style></head><body><div class="c"><small id="n"></small><b id="t"></b><p id="d"></p><div><button data-a="ouvrir">Ouvrir</button><button data-a="plus-tard">Dans 10 min</button><button data-a="ok">OK</button></div></div>
+<script>
+const $=(i)=>document.getElementById(i);
+notif.recevoir((d)=>{document.body.className=d.theme;$("n").textContent=d.nom;$("t").textContent=d.titre;$("d").textContent=d.texte;requestAnimationFrame(()=>document.querySelector(".c").classList.add("la"))});
+document.querySelectorAll("button").forEach((b)=>b.onclick=()=>notif.action(b.dataset.a));
+</script></body></html>

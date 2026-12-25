@@ -1,0 +1,37 @@
+{
+  "id": "japon",
+  "nom": "Japon",
+  "article": "au Japon",
+  "devise": "JPY",
+  "joursConseilles": 14,
+  "general": { "id": "japon", "nom": "Japon en général", "recherche": "Japon, moyenne des grandes villes touristiques" },
+  "villes": [
+    { "id": "tokyo", "nom": "Tokyo", "aeroport": "Tokyo (Haneda ou Narita)" },
+    { "id": "osaka", "nom": "Osaka", "aeroport": "Osaka (Kansai)" },
+    { "id": "kyoto", "nom": "Kyoto", "aeroport": "Osaka (Kansai)" },
+    { "id": "hiroshima", "nom": "Hiroshima", "aeroport": "Osaka (Kansai)" },
+    { "id": "fukuoka", "nom": "Fukuoka", "aeroport": "Fukuoka" },
+    { "id": "sapporo", "nom": "Sapporo", "aeroport": "Sapporo (New Chitose)" },
+    { "id": "okinawa", "nom": "Okinawa (Naha)", "aeroport": "Okinawa (Naha)" },
+    { "id": "nara", "nom": "Nara", "aeroport": "Osaka (Kansai)" },
+    { "id": "nagoya", "nom": "Nagoya", "aeroport": "Nagoya (Chubu)" },
+    { "id": "kanazawa", "nom": "Kanazawa", "aeroport": "Tokyo (Haneda ou Narita)" },
+    { "id": "hakone", "nom": "Hakone", "aeroport": "Tokyo (Haneda ou Narita)" },
+    { "id": "nikko", "nom": "Nikko", "aeroport": "Tokyo (Haneda ou Narita)" }
+  ],
+  "postes": [
+    { "id": "vol", "nom": "Vol aller-retour", "unite": "par personne", "confort": false },
+    { "id": "logement", "nom": "Logement", "unite": "par nuit et par chambre", "confort": true },
+    { "id": "transport", "nom": "Transports sur place", "unite": "par jour et par personne", "confort": false },
+    { "id": "trajet", "nom": "Trajets entre villes", "unite": "aller simple par personne", "confort": false },
+    { "id": "nourriture", "nom": "Nourriture", "unite": "par jour et par personne", "confort": true },
+    { "id": "activites", "nom": "Activités", "unite": "par jour et par personne", "confort": true },
+    { "id": "internet", "nom": "Internet (eSIM)", "unite": "pour tout le séjour, par personne", "confort": false },
+    { "id": "assurance", "nom": "Assurance voyage", "unite": "pour tout le séjour, par personne", "confort": false }
+  ],
+  "confort": {
+    "economique": { "nom": "Économique", "logement": "lit en auberge de jeunesse ou hôtel capsule, ou petite chambre double très simple", "nourriture": "konbini, restaurants rapides et chaînes locales", "activites": "surtout des visites gratuites, une entrée payante de temps en temps" },
+    "moyen": { "nom": "Moyen", "logement": "chambre double dans un hôtel 3 étoiles", "nourriture": "restaurants simples midi et soir", "activites": "une à deux visites payantes par jour" },
+    "confortable": { "nom": "Confortable", "logement": "chambre double dans un hôtel 4 étoiles", "nourriture": "bons restaurants, dont un repas soigné de temps en temps", "activites": "visites, musées et expériences guidées" }
+  }
+}
