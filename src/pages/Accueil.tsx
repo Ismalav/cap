@@ -19,6 +19,7 @@ import { voyageComplet } from "../store/prix";
 import { heure } from "../core/dates";
 import { creneauxSemaine } from "../core/planning";
 import { AjoutRapide } from "./Budget";
+import { BoutonRepas } from "./Repas";
 import { QUESTIONS } from "./Bienvenue";
 
 function detail(s: Suivi, d: ReturnType<typeof useVue>["d"], auj: string) {
@@ -79,7 +80,7 @@ export default function Accueil() {
           {oublis.length > 0 && (
             <div className="hier"><p>Fait hier, mais pas coché ?</p><div className="rang">{oublis.map((s) => <button className="bouton" key={s.o.id} onClick={() => cocher(s, hier)}>{s.o.nom}, hier</button>)}</div></div>
           )}
-          <div className="cagnotte"><a href="#voyage"><span><strong>Cagnotte Japon</strong><span><b>{euros(japon)}</b>{but > 0 && <small> sur {eurosRonds(but)}</small>}</span></span>{but > 0 && <progress max={but} value={Math.max(0, japon)} aria-label="Cagnotte Japon" style={{ "--c": "var(--serie-7)" } as React.CSSProperties} />}</a><AjoutRapide /></div>
+          <div className="cagnotte"><a href="#voyage"><span><strong>Cagnotte Japon</strong><span><b>{euros(japon)}</b>{but > 0 && <small> sur {eurosRonds(but)}</small>}</span></span>{but > 0 && <progress max={but} value={Math.max(0, japon)} aria-label="Cagnotte Japon" style={{ "--c": "var(--serie-7)" } as React.CSSProperties} />}</a><div className="rang"><AjoutRapide /><BoutonRepas /></div></div>
         </section>
         <section className="bloc-rose" aria-label="Avancée de la semaine">
           {theme === "bleue" ? <Dalles suivis={actifs} auj={auj} centre={`${tenus}/${actifs.length}`} /> : theme === "encre" ? <Planche suivis={actifs} auj={auj} centre={`${tenus}/${actifs.length}`} /> : anime ? <Etoile suivis={actifs} auj={auj} centre={`${tenus}/${actifs.length}`} /> : <Rose suivis={actifs} auj={auj} centre={`${tenus}/${actifs.length}`} sous={tenus === actifs.length && tenus ? "semaine réussie" : tenus > 1 ? "objectifs tenus" : "objectif tenu"} />}

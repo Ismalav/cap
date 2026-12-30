@@ -13,7 +13,7 @@ if (mode === "synchro3") {
   process.env.CAP_FAUX_PRIX = path.join(os.tmpdir(), "cap-faux-prix.json");
   fs.writeFileSync(process.env.CAP_FAUX_PRIX, JSON.stringify({ liens: ["https://exemple.fr/p"], microUsd: 0, reponse: { prix: [p("vol|paris|tokyo", 900, "EUR"), p("logement|tokyo|moyen", 15000, "JPY"), p("transport", 1200, "JPY"), p("nourriture|moyen", 5000, "JPY"), p("activites|moyen", 2000, "JPY"), p("internet", 15, "EUR"), p("assurance", 45, "EUR")] } }));
 }
-if (mode === "rempli" || mode === "v5" || mode === "theme" || mode === "demo") {
+if (mode === "rempli" || mode === "v5" || mode === "theme" || mode === "demo" || mode === "repas") {
   const { ouvrir } = require("../electron/db.cjs");
   const b = ouvrir(path.join(dir, "donnees"));
   let n = 0; const cs = [];
@@ -28,11 +28,10 @@ if (mode === "rempli" || mode === "v5" || mode === "theme" || mode === "demo") {
   for (let j = debut; j < 0; j++) {
     const d = (j - debut) % 7;
     if ([0, 2, 5].includes(d) && j !== debut + 30) w("seance", "s" + j, { date: jour(j), type: ["Musculation", "Course", "Vélo"][Math.abs(j) % 3], minutes: 40 + (Math.abs(j) % 3) * 10, ressenti: 1 + (Math.abs(j) % 5) });
-    if (d !== 6 && j !== debut + 50) w("japonais", "j" + j, { date: jour(j), minutes: 15 + (Math.abs(j) % 3) * 5, themes: ["Hiragana", "Vocabulaire"], ressource: "Manuel" });
+    if (d !== 6 && j !== debut + 50) w("japonais", "j" + j, { date: jour(j), minutes: 15 + (Math.abs(j) % 3) * 5, themes: ["Vocabulaire"], ressource: "Manuel" });
     if (d === 6) { w("video", "video:" + jour(j - 6), { semaine: jour(j - 6), titre: "Récap " + jour(j), statut: "publiee", publieeLe: jour(j) }); w("pesee", jour(j), { date: jour(j), g: 82000 + j * 45 + (Math.abs(j) % 4) * 250 }); }
     if (d % 2 === 0) w("filme", jour(j), { date: jour(j) });
   }
-  for (const k of "あいうえおかきくけこさしすせそたちつてと") w("etape", "hiragana", { ["k_" + k]: true });
   b.ajouter(cs); b.fermer();
 }
 const erreurs = [];
@@ -150,6 +149,24 @@ app.whenReady().then(async () => {
       win.setSize(1280, 860); await page("reglages/apparence");
       if (habit) { await clic("Nuit violette"); await dormir(1500); await photo("t-change"); await verifier((await js("document.querySelectorAll('.scene canvas').length")) === 1 && await rel(), "changer de thème refait la scène 3D"); }
       await clic("Classique"); await page("accueil"); await photo("t-classique"); await verifier(await js("!document.querySelector('.scene')&&document.documentElement.dataset.habillage==='classique'"), "retour au thème classique, sans 3D");
+    } else if (mode === "repas") {
+      win.webContents.setAudioMuted(true); win.setSize(1280, 860);
+      const taper = (sel, v) => js(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e),'value').set.call(e,${JSON.stringify(v)});e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+      const liste = () => js("document.querySelector('.page').innerText");
+      await page("repas"); await verifier((await liste()).includes("Aucun repas noté"), "page vide");
+      await clic("Noter un repas"); await taper("dialog input", "Ramen maison"); await taper("dialog textarea", "Bouillon miso, œuf mollet, poireau"); await clic("4 sur 5"); await photo("r-fiche"); await clic("Enregistrer");
+      await verifier(/Ramen maison[\s\S]*Bouillon miso/.test(await liste()) && (await js("document.querySelectorAll('.liste .etoiles .plein').length")) === 4, "repas noté avec description et 4 étoiles");
+      await clic("Noter un repas"); await clic("Hier"); await taper("dialog input", "Pâtes au pesto"); await clic("Enregistrer");
+      await page("accueil"); await clic("Repas", ".cagnotte button"); await taper("dialog input", "Tarte aux pommes"); await clic("5 sur 5"); await clic("5 sur 5"); await clic("2 sur 5"); await clic("Enregistrer"); await photo("r-accueil");
+      await page("repas"); await verifier(/Aujourd'hui[\s\S]*Tarte[\s\S]*Ramen[\s\S]*Pâtes/i.test(await liste()), "rangés par jour, le plus récent en haut");
+      await js("[...document.querySelectorAll('.liste button')].find(b=>/Tarte/.test(b.innerText)).click()"); await dormir(300); await taper("dialog input", "Tarte aux poires"); await clic("Enregistrer"); await verifier((await liste()).includes("poires") && !(await liste()).includes("pommes"), "repas modifié");
+      await js("[...document.querySelectorAll('.liste button')].find(b=>/Tarte/.test(b.innerText)).click()"); await dormir(300); await clic("Supprimer"); await verifier(!(await liste()).includes("Tarte"), "repas supprimé");
+      for (const h of ["nuit", "bleue", "encre", "classique"]) {
+        await js(`localStorage.setItem('cap.sons','0');localStorage.setItem('cap.habillage','${h}');location.reload()`); await dormir(1500);
+        for (const p of ["repas", "japonais", "accueil"]) { await page(p); await dormir(2500); await photo(`r-${h}-${p}`); }
+        win.setSize(400, 820); await page("repas"); await dormir(2300); await photo(`r-${h}-tel`); win.setSize(1280, 860);
+      }
+      await verifier((await liste()).length > 0, "les quatre thèmes s'affichent");
     } else if (mode === "demo") { // « Voir les animations » et « Repartir de zéro »
       if (habit) { await js(`localStorage.setItem('cap.habillage','${habit}');location.reload()`); await dormir(1500); }
       win.setSize(1280, 860); const compte = () => js("capPC.charger().then(r=>r.changements.length)"); await page("reglages/apparence"); await dormir(800); const n0 = await compte();

@@ -15,6 +15,8 @@ const cfg = require("../app.config.json");
 // Dossier fixe : changer le nom de l'application ne doit jamais faire « perdre » les données.
 app.setPath("userData", process.env.CAP_DATA_DIR || path.join(app.getPath("appData"), cfg.dataDir));
 app.setAppUserModelId(cfg.appId);
+// Fenêtre cachée : Chromium ralentit les minuteries à une par seconde, mais pas à une par minute (rappels et synchro à l'heure).
+app.commandLine.appendSwitch("disable-features", "IntensiveWakeUpThrottling");
 if (!app.requestSingleInstanceLock()) {
   app.quit();
   process.exit(0);
@@ -33,16 +35,19 @@ const DIST = path.join(__dirname, "..", "dist");
 function montrer(page) {
   if (!win) return;
   if (win.isMinimized()) win.restore();
+  if (agrandir) win.maximize();
+  agrandir = false;
   win.show();
   win.focus();
   if (typeof page === "string") win.webContents.send("cap:page", page);
 }
 app.on("second-instance", () => montrer());
 
-function creerFenetre(cachee) {
-  win = new BrowserWindow({
+let agrandir = false;
+function creerFenetre(cachee, place, page = "") {
+  const f = win = new BrowserWindow({
     show: !cachee,
-    width: 1220, height: 840, minWidth: 380, minHeight: 500,
+    width: 1220, height: 840, ...place, minWidth: 380, minHeight: 500,
     title: cfg.name,
     icon: icone(themeIcone()),
     backgroundColor: "#000000",
@@ -50,9 +55,9 @@ function creerFenetre(cachee) {
     // Barre de titre aux couleurs du thème : l'appli dessine la barre, Windows garde ses trois boutons.
     titleBarStyle: "hidden",
     titleBarOverlay: { color: "#000000", symbolColor: "#dcd1ff", height: 34 },
-    webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, sandbox: true, backgroundThrottling: false },
+    webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, sandbox: true },
   });
-  win.loadURL("app://cap/index.html");
+  win.loadURL("app://cap/index.html" + (cachee ? "?cachee" : "") + page);
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//.test(url)) shell.openExternal(url);
     return { action: "deny" };
@@ -65,12 +70,20 @@ function creerFenetre(cachee) {
     e.preventDefault();
     win.hide();
   });
-  // La fenêtre garde ses minuteries (rappels, synchro) une fois cachée : on lui dit d'arrêter de dessiner.
+  // Cachée, la fenêtre garde ses minuteries (rappels, synchro) mais rend sa mémoire graphique : voir src/themes/eveil.ts.
   const vue = () => win?.webContents.send("cap:visible", win.isVisible() && !win.isMinimized());
   for (const e of ["show", "hide", "minimize", "restore"]) win.on(e, vue);
   win.webContents.on("did-finish-load", vue);
-  win.on("closed", () => (win = null));
+  win.on("closed", () => { if (win === f) win = null; });
 }
+// Demandé par la page quand elle est cachée depuis longtemps : voir src/store/veille.ts.
+ipcMain.on("cap:dormir", (e, page) => {
+  const vieille = win;
+  if (!vieille || e.sender !== vieille.webContents || vieille.isVisible()) return;
+  agrandir = vieille.isMaximized();
+  creerFenetre(true, vieille.getNormalBounds(), /^#[a-z/]*$/.test(page) ? page : "");
+  vieille.destroy();
+});
 
 const repondre = (canal, fn) => ipcMain.handle(canal, (_e, ...a) => fn(...a));
 repondre("cap:charger", () => ({ appareil: base.appareil, changements: base.lire(), message: base.message, version: app.getVersion() }));

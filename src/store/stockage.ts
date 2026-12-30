@@ -40,6 +40,7 @@ interface PC extends Stockage {
   surCocher(f: (id: string, fait: boolean) => void): void;
   surPage(f: (page: string) => void): void;
   surVisible(f: (oui: boolean) => void): void;
+  dormir(page: string): void;
 }
 declare global {
   interface Window { capPC?: PC; Capacitor?: { isNativePlatform?(): boolean } }

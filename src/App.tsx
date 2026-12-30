@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { APP_NAME } from "./config";
 import { motsDe } from "./core/contenu";
+import type { Suivi } from "./core/modele";
 import { fermerAvis, fermerFete, useVue } from "./store/store";
 import { couleur, Icone, pluriel } from "./ui/base";
 import { useHabillage } from "./themes";
@@ -15,6 +16,7 @@ import Accueil from "./pages/Accueil";
 import Bienvenue from "./pages/Bienvenue";
 import Japonais from "./pages/Japonais";
 import Objectifs from "./pages/Objectifs";
+import Repas from "./pages/Repas";
 import Reglages from "./pages/Reglages";
 import Sport from "./pages/Sport";
 import Videos from "./pages/Videos";
@@ -22,11 +24,12 @@ import Videos from "./pages/Videos";
 // Sur le téléphone, les quatre premières pages sont dans la barre ; les autres sont derrière « Plus ».
 const PAGES = [
   ["accueil", "Accueil", Accueil], ["semaine", "Semaine", Semaine], ["objectifs", "Objectifs", Objectifs], ["budget", "Budget", Budget],
-  ["voyage", "Voyage", Voyage], ["sport", "Sport", Sport], ["video", "Vidéos", Videos], ["japonais", "Japonais", Japonais],
+  ["voyage", "Voyage", Voyage], ["repas", "Repas", Repas], ["sport", "Sport", Sport], ["video", "Vidéos", Videos], ["japonais", "Japonais", Japonais],
   ["bilan", "Résumé", Resume],
   ["reglages", "Réglages", Reglages],
 ] as const;
-const Plus = () => { const r = useVue().d.reglages; return <><header className="tete"><h1>Plus</h1></header><ul className="menu">{PAGES.slice(4).map(([k, nom]) => <li key={k}><a href={"#" + k}><Icone n={k} t={22} />{k === "video" ? motsDe(r).page : nom}<Icone n="droite" /></a></li>)}</ul></>; };
+const pagesVisibles = (suivis: Suivi[]) => PAGES.filter(([cle]) => cle !== "japonais" || suivis.some((suivi) => suivi.o.genre === "japonais"));
+const Plus = () => { const { d: { reglages: r }, suivis } = useVue(); return <><header className="tete"><h1>Plus</h1></header><ul className="menu">{pagesVisibles(suivis).slice(4).map(([k, nom]) => <li key={k}><a href={"#" + k}><Icone n={k} t={22} />{k === "video" ? motsDe(r).page : nom}<Icone n="droite" /></a></li>)}</ul></>; };
 
 export default function App() {
   const v = useVue();
@@ -42,6 +45,8 @@ export default function App() {
   }, []);
   const k0 = page.split("/")[0];
   const [cle, , Page] = k0 === "plus" ? ["plus", "", Plus] as const : PAGES.find((p) => p[0] === k0) ?? PAGES[0];
+  // Objectif japonais supprimé : sa page disparaît du menu.
+  const pages = pagesVisibles(v.suivis);
   const secondaire = cle === "plus" || PAGES.findIndex((p) => p[0] === cle) > 3;
   return (
     <>
@@ -49,7 +54,7 @@ export default function App() {
         <div className="appli">
           <nav aria-label="Pages">
             <div className="marque"><img src="./icones/classique.png" alt="" width="26" height="26" />{APP_NAME}</div>
-            {PAGES.map(([k, titre], i) => { const nom = k === "video" ? motsDe(v.d.reglages).page : titre; return <a key={k} style={{ "--i": i } as React.CSSProperties} href={"#" + k} aria-current={k === cle ? "page" : undefined}><Icone n={k} t={20} /><span>{nom}</span></a>; })}
+            {pages.map(([k, titre], i) => { const nom = k === "video" ? motsDe(v.d.reglages).page : titre; return <a key={k} style={{ "--i": i } as React.CSSProperties} href={"#" + k} aria-current={k === cle ? "page" : undefined}><Icone n={k} t={20} /><span>{nom}</span></a>; })}
             <a className="nav-plus" href="#plus" aria-current={secondaire ? "page" : undefined}><Icone n="plusdepages" t={20} /><span>Plus</span></a>
           </nav>
           <main><BandeauMaj /><div className="page"><Page /></div></main>

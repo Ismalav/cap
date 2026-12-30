@@ -8,7 +8,7 @@ export interface Style { pixel: () => number; rendu: string; place?: [x: number,
 const STYLES: Partial<Record<Habillage, () => Promise<{ STYLE: Style }>>> = { nuit: () => import("./nuit/style"), bleue: () => import("./bleue/style"), encre: () => import("./encre/style") };
 const rgb = (h: number) => new THREE.Vector3((h >> 16) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255);
 export class Moteur {
-  private r = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: "low-power" });
+  private r = new THREE.WebGLRenderer({ antialias: false, alpha: false, depth: false, powerPreference: "low-power" });
   private cible = new THREE.WebGLRenderTarget(4, 4, { samples: 4, type: THREE.HalfFloatType });
   private cam = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
   private plat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -74,7 +74,12 @@ export class Moteur {
     const fin = () => {
       if (fini) return;
       fini = true; cancelAnimationFrame(id); clearTimeout(attente); removeEventListener("pointermove", souris); removeEventListener("cap:vue", reprendre); taille.disconnect(); oeil.disconnect(); this.r.domElement.remove(); img?.dispose();
-      scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); if (m.material) [m.material].flat().forEach((x) => x.dispose()); });
+      // Tout ce que la page avait mis sur la carte graphique est rendu, images comprises : three.js ne le fait pas seul.
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh; m.geometry?.dispose(); if (o instanceof THREE.InstancedMesh) o.dispose();
+        if (m.material) for (const x of [m.material].flat()) { for (const v of Object.values(x)) if (v instanceof THREE.Texture) v.dispose(); x.dispose(); }
+      });
+      this.u.fond.value = null; this.r.renderLists.dispose();
       if (this.arreter === fin) this.arreter = null;
     };
     this.arreter = fin;
@@ -92,6 +97,8 @@ export async function monterBandeau(id: Habillage, n: NomScene, v: number) {
     return principal.moteur.monter(h, n, v);
   };
 }
+/** Application cachée : le moteur rend toute sa mémoire. Il est refait en rouvrant. */
+export function rendreMoteur() { principal?.moteur.jeter(); principal = null; }
 /** Plein écran des paliers : un moteur à part, jeté à la fermeture. */
 export async function monterPalier(id: Habillage) {
   const { STYLE } = await STYLES[id]!();

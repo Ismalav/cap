@@ -10,6 +10,7 @@ import { demarrerStore } from "./store/store";
 
 if (window.capPC) {
   document.documentElement.dataset.pc = "";
+  if (location.search === "?cachee") document.documentElement.dataset.cachee = ""; // lancé avec Windows
   const barre = document.createElement("div");
   barre.className = "barre";
   document.body.prepend(barre);

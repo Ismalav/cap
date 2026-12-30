@@ -11,6 +11,8 @@ export type Statut = "idee" | "tournage" | "montage" | "publiee";
 export interface Video extends Id { semaine: Jour; titre?: string | null; idees?: string | null; statut?: Statut; statutAvant?: Statut | null; lien?: string | null; publieeLe?: Jour | null }
 export interface Filme extends Id { date: Jour }
 export interface Japonais extends Id { date: Jour; minutes: number | null; themes: string[]; ressource: string | null; note: string | null; rapide?: boolean }
+/** « le » : moment de la saisie, pour ranger les repas d'un même jour. */
+export interface Repas extends Id { date: Jour; le: number; nom: string; description: string | null; note: number | null }
 /** Créneau de la semaine type. Chaque modification crée une version valable à partir d'une semaine : le passé ne bouge pas. */
 export interface Modele extends Id { racine: string; du: Jour; des?: Jour | null; arret?: boolean; jour: number; debut: number; duree: number; obj: string | null; titre: string }
 /** Créneau posé, ou créneau de la semaine type modifié pour une seule semaine (id = racine:lundi). */

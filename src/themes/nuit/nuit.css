@@ -71,7 +71,6 @@
   .cagnotte strong { font-weight: 850; }
   .lame { position: absolute; left: -30px; right: -30px; top: 50%; height: 3px; pointer-events: none; background: linear-gradient(90deg, transparent, #fff 30%, var(--clair) 70%, transparent); box-shadow: 0 0 22px 4px #8c64ff; rotate: -2.4deg; transform-origin: left; animation: n-lame .55s var(--vite) forwards; }
   .a-regler, .replacer { background: #000; border: 1.5px solid var(--ligne); border-radius: 26px 0 13px 0; }
-
   .etoile { width: 100%; display: block; overflow: visible; }
   .etoile text { fill: var(--text-2); text-anchor: middle; dominant-baseline: middle; font-size: 15px; } .etoile text.auj { fill: var(--clair); font-weight: 900; } .etoile .centre { font-weight: 900; font-stretch: 62%; font-size: 52px; fill: var(--clair); }
   .eclat-j { fill: #000; stroke: #6a50c4; stroke-width: 1.6; transform-box: fill-box; transform-origin: center; animation: n-nait .7s calc(var(--k) * 30ms + .35s) var(--vite) backwards; }
@@ -90,8 +89,7 @@
   .cats i { height: 13px; border-radius: 0; background: repeating-linear-gradient(120deg, var(--lav) 0 8px, #000 8px 14px); } .ops b.plus { color: #fff; }
   .cr { border-radius: 0 0 9px 0; border: 1.5px solid var(--lav); background: #000; } .cr:hover { background: #1a1033; } .cr strong { font-weight: 750; } .cr.fait { background: var(--lav); color: #000; } .cr.rate { box-shadow: none; border-style: dashed; border-color: #6a50c4; }
   .cr.fait:hover { background: var(--clair); } .agenda-c.auj { background-color: rgba(164,136,255,.09); } .maintenant { background: #fff; box-shadow: 0 0 10px 2px #8c64ff; }
-  .agenda-j b, .jours-tel b { font-weight: 850; } .point { border-radius: 0; border: 0; background: var(--lav); mask: var(--etoile-vide) center / contain no-repeat; } .point svg { display: none; } .point.plein { mask-image: var(--etoile); background: var(--clair); }
-  .kana button { border-radius: 0 0 10px 0; transition: scale .3s var(--vite); } .kana button:active { scale: .88; } .kana [aria-pressed="true"] { background: var(--lav); color: #000; } .kana [aria-pressed="true"] small { color: #000; } .kana small { font-family: var(--titre); }
+  .agenda-j b, .jours-tel b { font-weight: 850; } 
   .jours i { border-radius: 0 0 9px 0; } .jours [aria-pressed="true"] i { color: #000; } .verdict h2 { font-weight: 900; font-stretch: 120%; }
   .resume-image canvas { border-radius: 40px 8px 8px 8px; border-color: var(--lav); }
 

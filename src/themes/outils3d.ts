@@ -1,7 +1,7 @@
 // Petits outils communs aux modèles 3D des thèmes.
 import * as THREE from "three";
 
-export type NomScene = "accueil" | "semaine" | "objectifs" | "budget" | "voyage" | "sport" | "video" | "japonais" | "bilan" | "reglages" | "palier";
+export type NomScene = "accueil" | "semaine" | "objectifs" | "budget" | "voyage" | "sport" | "repas" | "video" | "japonais" | "bilan" | "reglages" | "palier";
 export interface Scene3D {
   objet: THREE.Object3D;
   bouger?: (t: number) => void;

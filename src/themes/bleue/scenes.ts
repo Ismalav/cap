@@ -1,6 +1,7 @@
 // Les modèles 3D d'« Heure bleue », construits à la main. Le rendu les passe en aplats : seuls comptent le gris (clair ou foncé) et le rouge.
 import * as THREE from "three";
 import { cos, doux, etoile, extrude, groupe, m, mat, type NomScene, PI, plat, type Scene3D, sin } from "../outils3d";
+import { bolDeNouilles } from "../bol";
 
 const rouge = () => new THREE.MeshBasicMaterial({ color: 0xff1f3d });
 const boite = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z);
@@ -164,5 +165,5 @@ function palier(): Scene3D {
 }
 
 export const SCENES: Record<NomScene, (valeur: number) => Scene3D> = {
-  accueil: horloge, semaine: cartes, objectifs: escalier, budget: pieces, voyage: avion, sport: kettlebell, video: clap, japonais: casque, bilan: colonnes, reglages: gyroscope, palier,
+  accueil: horloge, semaine: cartes, objectifs: escalier, budget: pieces, voyage: avion, sport: kettlebell, repas: () => bolDeNouilles(rouge()), video: clap, japonais: casque, bilan: colonnes, reglages: gyroscope, palier,
 };

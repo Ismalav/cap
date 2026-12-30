@@ -3,6 +3,7 @@ import * as THREE from "three";
 import guerrier from "./accueil.jpg";
 import vague from "./voyage.jpg";
 import { cos, doux, etoile, extrude, groupe, m, mat, type NomScene, PI, plat, type Scene3D, sin } from "../outils3d";
+import { bolDeNouilles } from "../bol";
 
 function sablier(): Scene3D {
   const g = new THREE.Group(), bois = mat(0.75), sable = mat(1);
@@ -170,5 +171,5 @@ function palier(): Scene3D {
 
 export const SCENES: Record<NomScene, (valeur: number) => Scene3D> = {
   accueil: () => ({ objet: new THREE.Group(), fond: guerrier, cadrage: 0.2 }),
-  semaine: sablier, objectifs: daruma, budget: pieces, voyage: globe, sport: haltere, video: camera, japonais: torii, bilan: fuji, reglages: engrenages, palier,
+  semaine: sablier, objectifs: daruma, budget: pieces, voyage: globe, sport: haltere, repas: () => bolDeNouilles(plat(1)), video: camera, japonais: torii, bilan: fuji, reglages: engrenages, palier,
 };

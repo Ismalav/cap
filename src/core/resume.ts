@@ -24,7 +24,7 @@ export function elements(d: Donnees, suivis: Suivi[], jour: Jour): Element[] {
     else res.push({ ...base, valeur: r.type === "semaine" ? String(n) : String(jours), texte: `${r.type === "semaine" ? "fois" : `jour${s(jours)}`} : ${o.nom}` });
   }
   const min = d.japonais.filter(dans).reduce((a, x) => a + (x.minutes ?? 0), 0);
-  res.push({ cle: "minutes", valeur: String(min), texte: `minute${s(min)} de japonais`, couleur: suivis.find((x) => x.o.genre === "japonais")?.o.couleur ?? null, prive: false, reussi: false });
+  if (suivis.some((x) => x.o.genre === "japonais")) res.push({ cle: "minutes", valeur: String(min), texte: `minute${s(min)} de japonais`, couleur: suivis.find((x) => x.o.genre === "japonais")?.o.couleur ?? null, prive: false, reussi: false });
   const f = d.filmes.filter(dans).length;
   res.push({ cle: "filmes", valeur: String(f), texte: `jour${s(f)} filmé${s(f)}`, couleur: null, prive: false, reussi: false });
   const p = d.pesees.filter((x) => x.date <= dim), der = p[p.length - 1], av = p.filter((x) => x.date < l).pop();

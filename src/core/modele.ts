@@ -17,7 +17,7 @@ export interface Donnees {
   videos: T.Video[];
   filmes: T.Filme[];
   japonais: T.Japonais[];
-  etapes: Map<string, Record<string, any>>;
+  repas: T.Repas[];
   reglesJoker: RegleJoker[];
   modeles: T.Modele[];
   creneaux: T.Creneau[];
@@ -45,7 +45,7 @@ export function lireDonnees(e: Etat): Donnees {
     videos: lister<T.Video>(e, "video"),
     filmes: lister<T.Filme>(e, "filme"),
     japonais: lister<T.Japonais>(e, "japonais").sort(parDate),
-    etapes: new Map(lister<Record<string, any>>(e, "etape").map((x) => [x.id, x])),
+    repas: lister<T.Repas>(e, "repas").sort((a, b) => parDate(a, b) || b.le - a.le),
     reglesJoker: lister<RegleJoker>(e, "regleJoker"),
     modeles: lister<T.Modele>(e, "modele").sort((a, b) => (a.du < b.du ? -1 : 1)),
     creneaux: lister<T.Creneau>(e, "creneau"),

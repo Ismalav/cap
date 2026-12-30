@@ -71,6 +71,7 @@ export const SCENES: Record<NomScene, (valeur: number) => Scene3D> = {
   budget: () => planche([P.fleur, P.fleur2], [[P.chevalier2, P.mort], [P.oeil, P.ballon], [P.epee2, P.epee]]),
   voyage: () => planche([P.lumiere, P.astre], [[P.ballon, P.oeil], [P.portrait, P.casque], [P.ange3, P.ange2]]),
   sport: () => planche([P.chevalier, P.ange], [[P.mort, P.cavaliers], [P.regard, P.yeux], [P.astre2, P.epee]]),
+  repas: () => planche([P.fleur2, P.lumiere], [[P.ballon, P.portrait], [P.fleur, P.ange2], [P.oeil, P.chevalier2]]),
   video: () => planche([P.oeil, P.ballon], [[P.yeux, P.portrait], [P.fleur, P.lumiere2], [P.cavaliers2, P.chevalier]]),
   japonais: () => planche([P.yeux, P.portrait], [[P.epee, P.epee2], [P.astre2, P.ange], [P.casque, P.regard]]),
   bilan: () => planche([P.epee, P.regard], [[P.cavaliers, P.ange3], [P.ballon, P.astre2], [P.portrait, P.fleur]]),

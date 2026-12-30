@@ -1,11 +1,14 @@
 // Les sons, fabriqués à la volée. Nuit violette : lame, métal, koto, tambour. Heure bleue : eau, piano électrique, verre. Encre noire : piano grave, tampon, voix.
 import { type Habillage, lireHabillage } from ".";
+import { estEveillee, suivreEveil } from "./eveil";
 
 export const VOLUMES: [number, string][] = [[0, "Coupés"], [0.3, "Doux"], [0.75, "Forts"]];
 export const lireVolume = () => { const v = Number(localStorage.getItem("cap.sons") ?? 0.3); return VOLUMES.some(([x]) => x === v) ? v : 0.3; };
 export const poserVolume = (v: number) => localStorage.setItem("cap.sons", String(v));
 
-let ctx: AudioContext | null = null, sortie: GainNode, bruit: AudioBuffer;
+let ctx: AudioContext | null = null, sortie: GainNode, bruit: AudioBuffer, repos = 0;
+// Une sortie audio ouverte fait travailler le processeur même en silence : pause après le dernier son, fermeture quand Cap s'endort.
+suivreEveil(() => { if (!estEveillee()) { ctx?.close(); ctx = null; } });
 function pret() {
   if (!ctx) {
     ctx = new AudioContext();
@@ -13,6 +16,7 @@ function pret() {
     bruit = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = bruit.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
   if (ctx.state === "suspended") ctx.resume();
+  clearTimeout(repos); repos = window.setTimeout(() => ctx?.suspend(), 7000);
   return ctx;
 }
 const enveloppe = (c: AudioContext, t: number, force: number, montee: number, duree: number) => { const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(force, t + montee); g.gain.exponentialRampToValueAtTime(0.0001, t + duree); g.connect(sortie); return g; };

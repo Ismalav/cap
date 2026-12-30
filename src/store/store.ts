@@ -9,6 +9,7 @@ import { stockage, pc } from "./stockage";
 import { demarrerLien } from "./lien";
 import { demarrerPrix } from "./prix";
 import { demarrerRappels } from "./rappels";
+import { demarrerVeille } from "./veille";
 import { demarrerLiaison, bientot, type EtatSynchro } from "./liaison";
 
 export interface Fete { nom: string; n: number; unite: "jour" | "semaine"; couleur: number }
@@ -73,6 +74,7 @@ export async function demarrerStore() {
   demarrerRappels();
   demarrerPrix();
   demarrerLien();
+  demarrerVeille();
 }
 /** Changements venus de l'autre appareil. */
 export async function integrer(cs: Changement[]) {

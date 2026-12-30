@@ -1,6 +1,6 @@
 // Garde seulement les morceaux de la police japonaise utiles aux mots affichés :  node scripts/polices.mjs
 import fs from "node:fs";
-const MOTS = "継続は力なり一週間目標貯金日本鍛錬映像語記録設定";
+const MOTS = "継続は力なり一週間目標貯金日本鍛錬映像語記録設定食事";
 const codes = [...MOTS].map((c) => c.codePointAt(0));
 const POLICES = [["nuit", "Dela Gothic One", "dela-gothic-one", "index"], ["bleue", "Zen Kaku Gothic New", "zen-kaku-gothic-new", "900"], ["encre", "Zen Kaku Gothic New", "zen-kaku-gothic-new", "700"]];
 for (const [theme, nom, paquet, feuille] of POLICES) {

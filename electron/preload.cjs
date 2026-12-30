@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld("capPC", {
   verifierMaj: appel("verifier-maj"), installerMaj: appel("installer-maj"), surMaj: ecoute("maj"),
   rappels: (l, theme) => ipcRenderer.send("cap:rappels", l, theme),
   barre: (fond, boutons, theme) => ipcRenderer.send("cap:barre", fond, boutons, theme),
+  dormir: (page) => ipcRenderer.send("cap:dormir", page),
   surPage: ecoute("page"), surVisible: ecoute("visible"),
   etatLien: (e) => ipcRenderer.send("cap:etat-lien", e),
   surCocher: ecoute("cocher"),

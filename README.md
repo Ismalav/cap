@@ -1,6 +1,6 @@
 # Cap
 
-Suivi d'objectifs personnel, gratuit et local, sur PC et Android : sport, stream ou vidéo de la semaine, japonais, emploi du temps, budget et voyage au Japon, avec des streaks.
+Suivi d'objectifs personnel, gratuit et local, sur PC et Android : sport, stream ou vidéo de la semaine, japonais, repas, emploi du temps, budget et voyage au Japon, avec des streaks.
 
 | Nuit violette | Heure bleue | Encre noire |
 | --- | --- | --- |

@@ -10,6 +10,7 @@ let etat: EtatMaj = { version: null, notes: "", phase: "repos", part: 0 }, apk: 
 const suiveurs = new Set<() => void>();
 const poser = (o: Partial<EtatMaj>) => { etat = { ...etat, ...o }; suiveurs.forEach((f) => f()); };
 export const useMaj = () => useSyncExternalStore((f) => { suiveurs.add(f); return () => { suiveurs.delete(f); }; }, () => etat);
+export const etatMaj = () => etat;
 export const plusTard = () => poser({ plusTard: true });
 export const plusRecent = (a: string, b: string) => { const x = a.split(".").map(Number), y = b.split(".").map(Number), i = [0, 1, 2].find((k) => (x[k] || 0) !== (y[k] || 0)); return i !== undefined && (x[i] || 0) > (y[i] || 0); };
 
