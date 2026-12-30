@@ -97,6 +97,8 @@
   .fenetre { border: 1.5px solid var(--lav); border-radius: 46px 10px 10px 10px; box-shadow: 0 0 70px rgba(120,80,255,.35); animation: n-ouvre .45s var(--vite); } .fenetre-corps { padding: 28px 28px 28px; } .fenetre::backdrop { background: rgba(0,0,0,.78); }
   .reglages .note .discret { padding: 0; }
   .bienvenue { background: #000; } .bienvenue h1 { font-size: clamp(30px, 5vw, 52px); line-height: .95; color: var(--lav); text-shadow: 0 0 24px rgba(130,90,255,.5); animation: n-monte .6s var(--vite); }
+  .temoin { margin: auto 0 0; font-weight: 600; } .temoin i { width: 13px; height: 13px; border-radius: 0; background: var(--lav); mask: var(--etoile) center / contain no-repeat; } .temoin[data-panne="true"] i { background: currentColor; box-shadow: none; mask-image: var(--etoile-vide); }
+  .temoin-passage { margin: 0; border-radius: 0 0 11px 0; background: #0d0819; border: 1.5px solid var(--ligne); }
   .avis { border-radius: 0 0 13px 0; font-weight: 700; background: var(--clair); color: #000; } .avis.grave { background: var(--alerte); color: var(--text); }
   .qr { border: 10px solid #fff; }
 

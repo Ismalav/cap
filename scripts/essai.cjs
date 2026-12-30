@@ -6,14 +6,14 @@ const mode = process.argv.find((a) => a.startsWith("--mode="))?.slice(7) ?? "neu
 const dir = path.join(os.tmpdir(), "cap-essai-" + mode);
 if (mode !== "relance" && !/^synchro[23]$/.test(mode)) fs.rmSync(dir, { recursive: true, force: true });
 process.env.CAP_DATA_DIR = mode === "relance" ? path.join(os.tmpdir(), "cap-essai-neuf") : /^synchro[23]$/.test(mode) ? path.join(os.tmpdir(), "cap-essai-synchro1") : dir;
-if (mode === "synchro1") { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "relais.json"), JSON.stringify({ url: "http://127.0.0.1:8787", cle: Buffer.alloc(32, 7).toString("base64url") })); }
+if (mode === "synchro1" || mode === "temoin") { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "relais.json"), JSON.stringify({ url: "http://127.0.0.1:8787", cle: Buffer.alloc(32, 7).toString("base64url") })); }
 const jour = (n) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(Date.now() + n * 864e5);
 if (mode === "synchro3") {
   const p = (cle, moyen, devise) => ({ cle, trouve: true, bas: moyen, moyen, haut: moyen, devise, source: "Essai", lien: "https://exemple.fr/p", note: "Prix d'essai" });
   process.env.CAP_FAUX_PRIX = path.join(os.tmpdir(), "cap-faux-prix.json");
   fs.writeFileSync(process.env.CAP_FAUX_PRIX, JSON.stringify({ liens: ["https://exemple.fr/p"], microUsd: 0, reponse: { prix: [p("vol|paris|tokyo", 900, "EUR"), p("logement|tokyo|moyen", 15000, "JPY"), p("transport", 1200, "JPY"), p("nourriture|moyen", 5000, "JPY"), p("activites|moyen", 2000, "JPY"), p("internet", 15, "EUR"), p("assurance", 45, "EUR")] } }));
 }
-if (mode === "rempli" || mode === "v5" || mode === "theme" || mode === "demo" || mode === "repas" || mode === "encrage") {
+if (mode === "rempli" || mode === "v5" || mode === "theme" || mode === "demo" || mode === "repas" || mode === "encrage" || mode === "temoin") {
   const { ouvrir } = require("../electron/db.cjs");
   const b = ouvrir(path.join(dir, "donnees"));
   let n = 0; const cs = [];
@@ -158,6 +158,21 @@ app.whenReady().then(async () => {
           await photo(`encrage-${largeur}-${p}`); await js("document.querySelector('.encrage i')?.getAnimations()[0]?.play()"); await dormir(400);
           await verifier(trait && !(await js("!!document.querySelector('.encrage')")), `${largeur} px, ${p} : le trait passe puis disparaît (${titre.replace(/\n/g, " ")})`);
         }
+      }
+    } else if (mode === "temoin") {
+      // Le relais local doit tourner (voir synchro1) ; la coupure du réseau est simulée par Electron.
+      win.webContents.setAudioMuted(true); await js("localStorage.setItem('cap.sons','0')");
+      const reseau = (offline) => win.webContents.debugger.sendCommand("Network.emulateNetworkConditions", { offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+      await win.webContents.debugger.sendCommand("Network.enable");
+      for (const h of ["nuit", "bleue", "encre", "classique"]) {
+        await js(`localStorage.setItem('cap.habillage','${h}');location.reload()`); win.setSize(1280, 860); await dormir(3000);
+        const libelle = () => js("document.querySelector('nav .temoin')?.innerText");
+        await verifier((await libelle()) === "Synchronisé", h + " : synchronisé"); await photo(`temoin-${h}-ok`);
+        win.setSize(400, 820); await dormir(3000); await reseau(true); await dormir(700);
+        await verifier(await js("getComputedStyle(document.querySelector('.temoin-passage')).display==='flex'&&!!document.querySelector('.souci')"), h + " : coupure signalée sur téléphone"); await photo(`temoin-${h}-coupe-tel`);
+        await dormir(2600); await verifier(await js("!document.querySelector('.temoin-passage')"), h + " : l'étiquette s'efface");
+        win.setSize(1280, 860); await dormir(800); await photo(`temoin-${h}-coupe`); await reseau(false); await dormir(1200);
+        await verifier((await libelle()) === "Synchronisé", h + " : reconnecté tout seul");
       }
     } else if (mode === "repas") {
       win.webContents.setAudioMuted(true); win.setSize(1280, 860);

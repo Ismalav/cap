@@ -100,6 +100,7 @@ export async function demarrerLiaison() {
   if (lien) installer(lien);
   await verifier();
   window.addEventListener("online", () => synchroniser());
+  window.addEventListener("offline", () => synchroniser());
   window.addEventListener("focus", () => verifier().then(() => synchroniser()));
   document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && synchroniser());
   setInterval(() => (pc || document.visibilityState === "visible") && synchroniser(), 60000);

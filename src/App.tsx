@@ -8,6 +8,7 @@ import { useHabillage } from "./themes";
 import { couper } from "./themes/effets";
 import { Scene } from "./ui/Tete";
 import { BandeauMaj } from "./ui/Maj";
+import { synchroEnPanne, TemoinMenu, TemoinPassage, useEtatStable } from "./ui/Temoin";
 import Budget from "./pages/Budget";
 import Voyage from "./pages/Voyage";
 import Resume from "./pages/Resume";
@@ -34,6 +35,7 @@ const Plus = () => { const { d: { reglages: r }, suivis } = useVue(); return <><
 export default function App() {
   const v = useVue();
   const { anime } = useHabillage();
+  const synchro = useEtatStable();
   const animeRef = useRef(anime); animeRef.current = anime;
   const [page, setPage] = useState(location.hash.slice(1));
   useEffect(() => {
@@ -55,9 +57,11 @@ export default function App() {
           <nav aria-label="Pages">
             <div className="marque"><img src="./icones/classique.png" alt="" width="26" height="26" />{APP_NAME}</div>
             {pages.map(([k, titre], i) => { const nom = k === "video" ? motsDe(v.d.reglages).page : titre; return <a key={k} style={{ "--i": i } as React.CSSProperties} href={"#" + k} aria-current={k === cle ? "page" : undefined}><Icone n={k} t={20} /><span>{nom}</span></a>; })}
-            <a className="nav-plus" href="#plus" aria-current={secondaire ? "page" : undefined}><Icone n="plusdepages" t={20} /><span>Plus</span></a>
+            <a className="nav-plus" href="#plus" aria-current={secondaire ? "page" : undefined}><Icone n="plusdepages" t={20} /><span>Plus</span>{synchroEnPanne(synchro) && <i className="souci" />}</a>
+            <TemoinMenu genre={synchro} />
           </nav>
           <main><BandeauMaj /><div className="page"><Page /></div></main>
+          <TemoinPassage genre={synchro} />
         </div>
       )}
       {v.fete && anime && (

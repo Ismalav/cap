@@ -1,6 +1,6 @@
 {
   "name": "cap",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Suivi d'objectifs personnel, local et gratuit",
   "main": "electron/main.cjs",
   "author": "Ismalav",

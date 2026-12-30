@@ -277,3 +277,14 @@ select { font: inherit; color: inherit; background: var(--bg); border: 1px solid
 .cases button { display: flex; align-items: center; gap: 10px; padding: 6px 0; text-align: left; } .cases .case { margin: 0; flex: none; } .cases [aria-pressed="true"] .case { background: var(--encre); border-color: var(--encre); color: var(--sur-encre); }
 @media (max-width: 860px) { .resume { grid-template-columns: minmax(0, 1fr); gap: 24px; } .resume-image.haut canvas { max-height: 52vh; } }
 .bienvenue form > small, .bienvenue form > .note { display: block; margin-top: 16px; }
+/* Témoin de synchro : signe plein quand tout va bien, vide sinon. Chaque thème donne sa forme au signe. */
+.temoin { display: flex; align-items: center; gap: 8px; margin: 14px 10px 0; font-size: 13px; color: var(--text-2); } .temoin:is(button):hover { color: var(--text); }
+.temoin i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: currentColor; } .temoin[data-panne="true"] i { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
+.temoin-passage { display: none; } .souci { display: none; }
+@media (max-width: 860px) {
+  nav .temoin { display: none; }
+  .temoin-passage { display: flex; position: fixed; z-index: 7; margin: 0; left: 50%; translate: -50% 0; top: calc(10px + max(env(safe-area-inset-top), var(--safe-area-inset-top, 0px))); padding: 7px 14px; border-radius: 18px; background: var(--side); color: var(--text); border: 1px solid var(--ligne); pointer-events: none; animation: temoin 2.6s both; }
+  .appli:has(.maj) .temoin-passage { top: calc(84px + max(env(safe-area-inset-top), var(--safe-area-inset-top, 0px))); }
+  .nav-plus { position: relative; } .souci { display: block; position: absolute; top: 6px; left: calc(50% + 11px); width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 2px currentColor; }
+}
+@keyframes temoin { 0%, 100% { opacity: 0; } 9%, 85% { opacity: 1; } }
