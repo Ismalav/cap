@@ -148,7 +148,10 @@ dt { color: var(--text-2); } dd small { display: block; margin-top: 3px; }
 .liste button:hover { background: var(--survol); }
 .liste span { color: var(--text-2); } .liste small { grid-column: 1 / -1; white-space: pre-wrap; }
 .repas-jour h2 { font-size: 17px; margin: 28px 0 4px; }
-.repas-jour .liste button { grid-template-columns: 1fr auto; align-items: center; }
+.repas-jour .liste button { display: flex; align-items: center; gap: 14px; } .repas-jour .liste img { width: 64px; height: 64px; object-fit: cover; flex: none; }
+.repas-texte { flex: 1; min-width: 0; } .liste .repas-texte strong { color: var(--text); } .liste .repas-texte small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.champ-photo img, .fiche-repas > img { display: block; max-width: 100%; max-height: 320px; object-fit: contain; } .champ-photo input { position: absolute; width: 1px; height: 1px; opacity: 0; } .champ-photo label { position: relative; cursor: pointer; } .champ-photo label:focus-within { outline: 2px solid var(--c); outline-offset: 2px; }
+.fiche-repas { display: grid; gap: 14px; } .fiche-repas p, .fiche-repas li { white-space: pre-wrap; overflow-wrap: anywhere; } .fiche-repas .note { display: flex; justify-content: space-between; } .fiche-repas h3 { margin: 6px 0 -8px; } .champ-photo img { max-height: 200px; margin-bottom: 10px; } .fiche-repas ul { list-style: disc; padding-left: 20px; }
 .notation { display: flex; gap: 4px; } .notation button { padding: 6px; min-width: 44px; min-height: 44px; color: var(--c); }
 .etoiles { display: inline-flex; gap: 2px; color: var(--c); } .notation svg, .etoiles svg { stroke-width: 1.5; } .notation .plein svg, .etoiles .plein svg { fill: currentColor; }
 .liste + h2, section + h2, .page h2:not(:first-child) { margin-top: 40px; }

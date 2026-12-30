@@ -19,7 +19,7 @@ import { voyageComplet } from "../store/prix";
 import { heure } from "../core/dates";
 import { creneauxSemaine } from "../core/planning";
 import { AjoutRapide } from "./Budget";
-import { BoutonRepas } from "./Repas";
+import { BoutonRepas } from "../ui/FichesRepas";
 import { QUESTIONS } from "./Bienvenue";
 
 function detail(s: Suivi, d: ReturnType<typeof useVue>["d"], auj: string) {

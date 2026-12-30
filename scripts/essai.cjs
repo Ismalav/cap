@@ -153,14 +153,20 @@ app.whenReady().then(async () => {
       win.webContents.setAudioMuted(true); win.setSize(1280, 860);
       const taper = (sel, v) => js(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e),'value').set.call(e,${JSON.stringify(v)});e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
       const liste = () => js("document.querySelector('.page').innerText");
-      await page("repas"); await verifier((await liste()).includes("Aucun repas noté"), "page vide");
-      await clic("Noter un repas"); await taper("dialog input", "Ramen maison"); await taper("dialog textarea", "Bouillon miso, œuf mollet, poireau"); await clic("4 sur 5"); await photo("r-fiche"); await clic("Enregistrer");
-      await verifier(/Ramen maison[\s\S]*Bouillon miso/.test(await liste()) && (await js("document.querySelectorAll('.liste .etoiles .plein').length")) === 4, "repas noté avec description et 4 étoiles");
-      await clic("Noter un repas"); await clic("Hier"); await taper("dialog input", "Pâtes au pesto"); await clic("Enregistrer");
-      await page("accueil"); await clic("Repas", ".cagnotte button"); await taper("dialog input", "Tarte aux pommes"); await clic("5 sur 5"); await clic("5 sur 5"); await clic("2 sur 5"); await clic("Enregistrer"); await photo("r-accueil");
-      await page("repas"); await verifier(/Aujourd'hui[\s\S]*Tarte[\s\S]*Ramen[\s\S]*Pâtes/i.test(await liste()), "rangés par jour, le plus récent en haut");
-      await js("[...document.querySelectorAll('.liste button')].find(b=>/Tarte/.test(b.innerText)).click()"); await dormir(300); await taper("dialog input", "Tarte aux poires"); await clic("Enregistrer"); await verifier((await liste()).includes("poires") && !(await liste()).includes("pommes"), "repas modifié");
-      await js("[...document.querySelectorAll('.liste button')].find(b=>/Tarte/.test(b.innerText)).click()"); await dormir(300); await clic("Supprimer"); await verifier(!(await liste()).includes("Tarte"), "repas supprimé");
+      const ouvrirRepas = async (nom) => { await js(`[...document.querySelectorAll('.liste button')].find(b=>b.innerText.includes(${JSON.stringify(nom)})).click()`); await dormir(300); };
+      const donnerPhoto = (largeur, hauteur) => js(`new Promise(ok=>{const c=document.createElement('canvas');c.width=${largeur};c.height=${hauteur};const x=c.getContext('2d'),d=x.createImageData(c.width,c.height);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*70;d.data[i]=150+v+60*Math.sin(i/9e4);d.data[i+1]=90+v;d.data[i+2]=40+v;d.data[i+3]=255}x.putImageData(d,0,0);c.toBlob(b=>{const e=document.querySelector('dialog input[type=file]'),t=new DataTransfer();t.items.add(new File([b],'plat.jpg',{type:'image/jpeg'}));e.files=t.files;e.dispatchEvent(new Event('change',{bubbles:true}));ok(b.size)},'image/jpeg',.95)})`);
+      await page("repas"); await clic("Noter un repas"); await taper("dialog input[required]", "Ramen maison"); await taper("dialog [name=description]", "Bouillon miso, bien relevé"); await taper("dialog [name=ingredients]", "Nouilles\n2 œufs\nPâte miso"); await taper("dialog [name=recette]", "1. Chauffer le bouillon.\n2. Cuire les nouilles.");
+      await clic("4 sur 5"); console.log("photo d'origine :", await donnerPhoto(4000, 3000), "octets"); await dormir(4000);
+      const photo1 = await js("(()=>{const i=document.querySelector('.champ-photo img');return i&&[i.src.length,i.naturalWidth,i.naturalHeight,i.src.slice(0,15)].join()})()"); await verifier(!!photo1 && +photo1.split(",")[0] <= 90000, "photo de 12 Mpx réduite : " + photo1);
+      await photo("r-fiche"); await clic("Enregistrer");
+      await clic("Noter un repas"); await clic("Hier"); await taper("dialog input[required]", "Pâtes au pesto"); await clic("Enregistrer");
+      await verifier(/Aujourd'hui[\s\S]*Ramen[\s\S]*Pâtes/i.test(await liste()) && (await js("document.querySelectorAll('.liste img').length")) === 1, "photo dans la liste, repas sans photo accepté");
+      await ouvrirRepas("Ramen"); await photo("r-lecture"); await verifier((await js("document.querySelectorAll('.fiche-repas li').length")) === 3 && /Cuire les nouilles/.test(await js("document.querySelector('.fiche-repas').innerText")), "ingrédients et recette affichés");
+      const nombre = () => js("capPC.charger().then(r=>r.changements.filter(c=>c.k==='photo').length)"), avantPhoto = await nombre();
+      await clic("Modifier"); await taper("dialog input[required]", "Ramen du soir"); await clic("Enregistrer"); await verifier((await nombre()) === avantPhoto && (await liste()).includes("Ramen du soir"), "modifier le texte ne réécrit pas la photo");
+      await js("location.reload()"); await dormir(1800); await page("repas"); await verifier((await js("document.querySelector('.liste img')?.naturalWidth")) > 0, "photo toujours là après relance");
+      await ouvrirRepas("Pâtes"); await clic("Supprimer"); await verifier(!(await liste()).includes("Pâtes"), "repas supprimé");
+      await page("accueil"); await clic("Repas", ".cagnotte button"); await taper("dialog input[required]", "Tarte aux pommes"); await clic("Enregistrer");
       for (const h of ["nuit", "bleue", "encre", "classique"]) {
         await js(`localStorage.setItem('cap.sons','0');localStorage.setItem('cap.habillage','${h}');location.reload()`); await dormir(1500);
         for (const p of ["repas", "japonais", "accueil"]) { await page(p); await dormir(2500); await photo(`r-${h}-${p}`); }

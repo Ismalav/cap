@@ -16,6 +16,13 @@ export class ErreurSynchro extends Error {
     super(m);
   }
 }
+/** Le relais refuse les envois de plus de 2 Mo : les photos partent en plusieurs fois. */
+const TAILLE_ENVOI = 1_000_000;
+function limiterTaille(changements: Changement[]) {
+  let taille = 0;
+  const fin = changements.findIndex((changement, index) => (taille += JSON.stringify(changement).length) > TAILLE_ENVOI && index > 0);
+  return fin < 0 ? changements : changements.slice(0, fin);
+}
 type Requete = (url: string, o?: RequestInit) => Promise<Response>;
 
 export class Synchro {
@@ -51,7 +58,7 @@ export class Synchro {
   }
   async paquets(max = 200) {
     const coffre = await this.obtenirCoffre();
-    const cs = await this.mem.aEnvoyer(max);
+    const cs = limiterTaille(await this.mem.aEnvoyer(max));
     return { cs, paquets: await Promise.all(cs.map((c) => coffre.fermer(c))) };
   }
   async echanger(): Promise<{ recus: number; envoyes: number }> {

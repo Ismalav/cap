@@ -109,3 +109,14 @@ test("code d'appairage", () => {
   expect(lireCode("CAP1." + cle + ".evil.com")).toBeNull();
   expect(lireCode("bonjour")).toBeNull();
 });
+test("beaucoup de photos : envoyées en plusieurs fois, sous la limite du relais", async () => {
+  const image = "x".repeat(90_000), tailles: number[] = [], requete = r.requete;
+  r.requete = async (url, options) => { if (options?.body) tailles.push(options.body.length); return requete(url, options); };
+  tel = new Appareil("tel", r);
+  for (let numero = 0; numero < 40; numero++) tel.ecrire("photo" + numero, { image });
+  await tel.s.echanger();
+  await pc.s.echanger();
+  expect(pc.vue()).toHaveLength(40);
+  expect(tailles.length).toBeGreaterThan(1);
+  expect(Math.max(...tailles)).toBeLessThan(2_000_000);
+});
