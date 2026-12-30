@@ -202,6 +202,8 @@ dt { color: var(--text-2); } dd small { display: block; margin-top: 3px; }
   nav a { flex: 1; flex-direction: column; gap: 2px; font-size: 12.5px; padding: 5px 0; } nav a:nth-of-type(n+5) { display: none; } nav a.nav-plus { display: flex !important; }
   main { min-height: 0; }
   .page { padding: calc(22px + max(env(safe-area-inset-top), var(--safe-area-inset-top, 0px))) 18px 40px; }
+  main .maj { padding-top: calc(9px + max(env(safe-area-inset-top), var(--safe-area-inset-top, 0px))); }
+  .appli main .maj + .page { padding-top: 16px; }
   h1 { font-size: 28px; }
   .tete { margin-bottom: 20px; }
   .accueil, .objectif, .fiche, .poids-g { grid-template-columns: minmax(0, 1fr); gap: 28px; }

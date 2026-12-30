@@ -13,7 +13,7 @@ if (mode === "synchro3") {
   process.env.CAP_FAUX_PRIX = path.join(os.tmpdir(), "cap-faux-prix.json");
   fs.writeFileSync(process.env.CAP_FAUX_PRIX, JSON.stringify({ liens: ["https://exemple.fr/p"], microUsd: 0, reponse: { prix: [p("vol|paris|tokyo", 900, "EUR"), p("logement|tokyo|moyen", 15000, "JPY"), p("transport", 1200, "JPY"), p("nourriture|moyen", 5000, "JPY"), p("activites|moyen", 2000, "JPY"), p("internet", 15, "EUR"), p("assurance", 45, "EUR")] } }));
 }
-if (mode === "rempli" || mode === "v5" || mode === "theme" || mode === "demo" || mode === "repas" || mode === "fondu") {
+if (mode === "rempli" || mode === "v5" || mode === "theme" || mode === "demo" || mode === "repas" || mode === "encrage") {
   const { ouvrir } = require("../electron/db.cjs");
   const b = ouvrir(path.join(dir, "donnees"));
   let n = 0; const cs = [];
@@ -149,12 +149,15 @@ app.whenReady().then(async () => {
       win.setSize(1280, 860); await page("reglages/apparence");
       if (habit) { await clic("Nuit violette"); await dormir(1500); await photo("t-change"); await verifier((await js("document.querySelectorAll('.scene canvas').length")) === 1 && await rel(), "changer de thème refait la scène 3D"); }
       await clic("Classique"); await page("accueil"); await photo("t-classique"); await verifier(await js("!document.querySelector('.scene')&&document.documentElement.dataset.habillage==='classique'"), "retour au thème classique, sans 3D");
-    } else if (mode === "fondu") {
+    } else if (mode === "encrage") {
       win.webContents.setAudioMuted(true); win.setSize(1280, 860); await js("localStorage.setItem('cap.sons','0');localStorage.setItem('cap.habillage','encre');location.reload()"); await dormir(2500);
-      for (const p of ["semaine", "repas", "budget", "accueil"]) {
-        const [debut, titre, voile] = await js(`new Promise(ok=>{location.hash="${p}";addEventListener("hashchange",()=>setTimeout(()=>ok([+getComputedStyle(document.querySelector("main")).opacity,document.querySelector("h1").innerText,!!document.querySelector(".coupe")]),40),{once:true})})`);
-        await dormir(200); const fin = await js("+getComputedStyle(document.querySelector('main')).opacity");
-        await verifier(debut < 1 && fin === 1 && !voile, `${p} : fondu court, page changée tout de suite (${titre.replace(/\n/g, " ")}, ${debut.toFixed(2)} puis ${fin})`); await photo("fondu-" + p);
+      for (const largeur of [1280, 400]) {
+        win.setSize(largeur, 860); await dormir(1200);
+        for (const p of ["semaine", "repas", "budget"]) {
+          const [trait, titre] = await js(`new Promise(ok=>{location.hash="${p}";addEventListener("hashchange",()=>setTimeout(()=>{const a=document.querySelector(".encrage i")?.getAnimations()[0];if(a){a.pause();a.currentTime=165}ok([!!a,document.querySelector("h1").innerText])},60),{once:true})})`);
+          await photo(`encrage-${largeur}-${p}`); await js("document.querySelector('.encrage i')?.getAnimations()[0]?.play()"); await dormir(400);
+          await verifier(trait && !(await js("!!document.querySelector('.encrage')")), `${largeur} px, ${p} : le trait passe puis disparaît (${titre.replace(/\n/g, " ")})`);
+        }
       }
     } else if (mode === "repas") {
       win.webContents.setAudioMuted(true); win.setSize(1280, 860);

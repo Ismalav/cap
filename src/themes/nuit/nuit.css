@@ -114,7 +114,7 @@
     .tete::after { background: linear-gradient(0deg, #000 18%, rgba(0,0,0,.82) 42%, transparent 68%); }
     .tete h1 { font-size: 11vw; font-stretch: 118%; } .tete-accueil h1 { font-size: 13.4vw; } .tete:not([class*="tete-"]) { min-height: 118px; } .tete-jp { font-size: 29px; right: 14px; top: 14px; -webkit-text-stroke-width: 1.9px; }
     .accueil { grid-template-columns: minmax(0, 1fr); gap: 24px; } .cagnotte { flex-wrap: wrap; } .cagnotte a { flex-basis: 100%; }
-    .tache-t strong { font-size: 20px; } .tache[aria-pressed="true"] strong { font-stretch: 112%; } .lame { left: 0; right: 0; } .grand b { font-size: 118px; }
+    .tache-t strong { font-size: 20px; } .tache[aria-pressed="true"] strong { font-stretch: 112%; } .lame { left: 0; right: 0; } .grand b { font-size: 118px; } .onglets { gap: 0 18px; }
   }
 }
 /* Hors de la page (ajoutés au corps du document) */

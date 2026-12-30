@@ -23,15 +23,22 @@ export function trancher(ligne: HTMLElement) {
     s.animate([{ transform: "scale(1)" }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) rotate(180deg) scale(0)` }], { duration: 600 + Math.random() * 500, easing: "cubic-bezier(.16,1,.3,1)" }).onfinish = () => s.remove();
   }
 }
-/** Encre noire : un fondu court et muet, rien ne couvre l'écran. */
-function fondre(changer: () => void) {
+/** Encre noire : un trait d'encre passe sur la page déjà changée et la dévoile, comme une impression. Muet et court. */
+function imprimer(changer: () => void) {
   changer();
-  if (!calme()) document.querySelector("main")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" });
+  const page = document.querySelector("main")?.getBoundingClientRect();
+  if (calme() || !page) return;
+  document.querySelector(".encrage")?.remove();
+  const encrage = document.createElement("div"), feuille = document.createElement("i");
+  encrage.className = "encrage";
+  encrage.style.cssText = `left:${page.left}px;top:${page.top}px;width:${page.width}px;height:${page.height}px`;
+  encrage.append(feuille); document.body.append(encrage);
+  feuille.animate([{ transform: "translateX(0)" }, { transform: "translateX(100%)" }], { duration: 340, easing: "cubic-bezier(.45,0,.25,1)", fill: "forwards" }).onfinish = () => encrage.remove();
 }
 /** La page est tranchée en deux, ou balayée par des bandes ; « changer » est appelé quand l'écran est couvert. */
 export function couper(changer: () => void) {
   const { id } = lireHabillage();
-  if (id === "encre") return fondre(changer);
+  if (id === "encre") return imprimer(changer);
   son("coupe");
   if (calme()) return changer();
   document.querySelector(".coupe")?.remove();

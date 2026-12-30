@@ -55,7 +55,7 @@ Tout est un journal de changements (`src/core/journal.ts`). Chaque changement a 
 
 - La synchro : chiffrée sur l'appareil (AES-GCM). Le relais ne voit que des paquets illisibles.
 - La recherche de prix, depuis le PC : villes, dates, durée, confort et ville de départ. Avec l'abonnement, Claude Code y joint l'adresse du compte Claude et le dossier utilisé. La clé API, facultative, est chiffrée par Windows dans `cle-ia.bin` et ne quitte jamais le PC, sauf vers Anthropic.
-- La recherche de mise à jour : une demande anonyme à GitHub, au lancement puis toutes les 4 h.
+- La recherche de mise à jour : une demande anonyme à GitHub, au lancement puis toutes les 4 h, sur Android même quand l'application est fermée (`MajWorker.java`), pour envoyer une notification.
 - Le taux de change : une demande anonyme « euro vers yen » à frankfurter.dev.
 
 ## Lien avec Carnet

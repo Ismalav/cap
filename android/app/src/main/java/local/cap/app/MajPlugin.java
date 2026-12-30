@@ -1,9 +1,16 @@
 package local.cap.app;
 
+import android.app.NotificationManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.provider.Settings;
 import androidx.core.content.FileProvider;
+import androidx.work.Constraints;
+import androidx.work.Data;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.NetworkType;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -15,10 +22,23 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
+import java.util.concurrent.TimeUnit;
 
 /** Télécharge la nouvelle version depuis GitHub, vérifie son empreinte, puis ouvre l'installation d'Android. */
 @CapacitorPlugin(name = "Maj")
 public class MajPlugin extends Plugin {
+
+    /** Recherche régulière par Android, même appli fermée. La notification s'efface : le bandeau prend le relais. */
+    @PluginMethod
+    public void surveiller(PluginCall call) {
+        PeriodicWorkRequest recherche = new PeriodicWorkRequest.Builder(MajWorker.class, 4, TimeUnit.HOURS)
+            .setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setInputData(new Data.Builder().putString("adresse", call.getString("adresse")).build())
+            .build();
+        WorkManager.getInstance(getContext()).enqueueUniquePeriodicWork("recherche-maj", ExistingPeriodicWorkPolicy.UPDATE, recherche);
+        getContext().getSystemService(NotificationManager.class).cancel(MajWorker.NOTIFICATION);
+        call.resolve();
+    }
 
     @PluginMethod
     public void installer(PluginCall call) {

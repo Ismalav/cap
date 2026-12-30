@@ -1,4 +1,4 @@
-import { demarrerMaj } from "./maj";
+import { demarrerMaj, surveillerMaj } from "./maj";
 import { useSyncExternalStore } from "react";
 import { basculer, type Ecrit } from "../core/actions";
 import { aujourdhui, type Jour } from "../core/dates";
@@ -72,6 +72,7 @@ export async function demarrerStore() {
   }
   await demarrerLiaison();
   demarrerRappels();
+  if (vue.d.reglages.pret) surveillerMaj().catch((e) => console.error("Recherche de mise à jour impossible", e));
   demarrerPrix();
   demarrerLien();
   demarrerVeille();
