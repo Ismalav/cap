@@ -1,6 +1,7 @@
 // Passe des fiches brutes aux objectifs prêts à afficher.
 import { type Jour, lundi } from "./dates";
 import { nomContenu } from "./contenu";
+import { duPlusRecent } from "./repas";
 import { type Etat, lister } from "./journal";
 import { calculer, type RegleJoker, type Resultat } from "./streaks";
 import type { Prix, Taux, Voyage } from "./voyage";
@@ -46,7 +47,7 @@ export function lireDonnees(e: Etat): Donnees {
     videos: lister<T.Video>(e, "video"),
     filmes: lister<T.Filme>(e, "filme"),
     japonais: lister<T.Japonais>(e, "japonais").sort(parDate),
-    repas: lister<T.Repas>(e, "repas").sort((a, b) => parDate(a, b) || b.le - a.le),
+    repas: lister<T.Repas>(e, "repas").sort(duPlusRecent),
     photos: new Map(lister<T.Photo>(e, "photo").map((photo) => [photo.id, photo.image])),
     reglesJoker: lister<RegleJoker>(e, "regleJoker"),
     modeles: lister<T.Modele>(e, "modele").sort((a, b) => (a.du < b.du ? -1 : 1)),

@@ -2,11 +2,12 @@
 import { useState } from "react";
 import { enregistrer, supprimer } from "../core/actions";
 import { dateLongue } from "../core/dates";
+import { MOMENTS, momentSelonHeure, nomMoment } from "../core/repas";
 import type { Repas } from "../core/types";
 import { reduirePhoto } from "../store/photo";
 import { mobile } from "../store/stockage";
 import { ecrire, nouvelId, useVue } from "../store/store";
-import { Champ, ChoixJour, couleur, Fenetre, Icone } from "./base";
+import { Champ, Choix, ChoixJour, couleur, Fenetre, Icone } from "./base";
 
 const NOTES = [1, 2, 3, 4, 5];
 export const COULEUR_REPAS = couleur(4);
@@ -63,6 +64,7 @@ export function FormulaireRepas({ repas, fermer }: { repas?: Repas; fermer: () =
   const { auj, d: donnees } = useVue();
   const photoAvant = (repas && donnees.photos.get(repas.id)) ?? null;
   const [date, setDate] = useState(repas?.date ?? auj);
+  const [moment, setMoment] = useState(repas ? repas.moment ?? null : momentSelonHeure(Date.now()));
   const [nom, setNom] = useState(repas?.nom ?? "");
   const [photo, setPhoto] = useState(photoAvant);
   const [description, setDescription] = useState(repas?.description ?? "");
@@ -73,7 +75,7 @@ export function FormulaireRepas({ repas, fermer }: { repas?: Repas; fermer: () =
   const valider = () => {
     if (!nom.trim()) return;
     const id = repas?.id ?? nouvelId();
-    const changements = [enregistrer("repas", id, { date, le: repas?.le ?? Date.now(), nom: nom.trim(), description: texteOuRien(description), ingredients: texteOuRien(ingredients), recette: texteOuRien(recette), note })];
+    const changements = [enregistrer("repas", id, { date, le: repas?.le ?? Date.now(), moment, nom: nom.trim(), description: texteOuRien(description), ingredients: texteOuRien(ingredients), recette: texteOuRien(recette), note })];
     if (photo !== photoAvant) changements.push(photo ? enregistrer("photo", id, { image: photo }) : supprimer("photo", id));
     ecrire(changements);
     fermer();
@@ -83,6 +85,7 @@ export function FormulaireRepas({ repas, fermer }: { repas?: Repas; fermer: () =
     <Fenetre titre={repas ? "Modifier le repas" : "Noter un repas"} fermer={fermer}>
       <form style={COULEUR_REPAS} onSubmit={(evenement) => { evenement.preventDefault(); valider(); }}>
         {repas ? <p className="note">{dateLongue(repas.date)}</p> : <div className="champ"><span>Quand</span><ChoixJour auj={auj} valeur={date} sur={setDate} /></div>}
+        <div className="champ"><span>Moment</span><Choix label="Moment" options={MOMENTS} valeur={moment} sur={setMoment} /></div>
         <Champ label="Plat"><input data-focus required maxLength={100} value={nom} onChange={(evenement) => setNom(evenement.target.value)} /></Champ>
         <div className="champ"><span>Note</span><Notation note={note} changer={setNote} /></div>
         <ChampPhoto photo={photo} changer={setPhoto} />
@@ -105,7 +108,7 @@ export function FicheRepas({ repas, modifier, fermer }: { repas: Repas; modifier
   return (
     <Fenetre titre={repas.nom} fermer={fermer}>
       <div className="fiche-repas" style={COULEUR_REPAS}>
-        <p className="note">{dateLongue(repas.date)}{repas.note && <Etoiles note={repas.note} />}</p>
+        <p className="note">{[dateLongue(repas.date), nomMoment(repas.moment)?.toLowerCase()].filter(Boolean).join(", ")}{repas.note && <Etoiles note={repas.note} />}</p>
         {photo && <img src={photo} alt={repas.nom} />}
         {repas.description && <p>{repas.description}</p>}
         {ingredients.length > 0 && <><h3>Ingrédients</h3><ul>{ingredients.map((ligne, index) => <li key={index}>{ligne}</li>)}</ul></>}

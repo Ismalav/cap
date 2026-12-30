@@ -11,8 +11,9 @@ export type Statut = "idee" | "tournage" | "montage" | "publiee";
 export interface Video extends Id { semaine: Jour; titre?: string | null; idees?: string | null; statut?: Statut; statutAvant?: Statut | null; lien?: string | null; publieeLe?: Jour | null }
 export interface Filme extends Id { date: Jour }
 export interface Japonais extends Id { date: Jour; minutes: number | null; themes: string[]; ressource: string | null; note: string | null; rapide?: boolean }
-/** « le » : moment de la saisie, pour ranger les repas d'un même jour. */
-export interface Repas extends Id { date: Jour; le: number; nom: string; description: string | null; note: number | null; ingredients?: string | null; recette?: string | null }
+export type MomentRepas = "matin" | "midi" | "soir";
+/** « le » : instant de la saisie, pour ranger les repas d'un même jour. */
+export interface Repas extends Id { date: Jour; le: number; moment?: MomentRepas | null; nom: string; description: string | null; note: number | null; ingredients?: string | null; recette?: string | null }
 /** Même identifiant que le repas. À part, pour ne pas réécrire l'image à chaque modification du texte. */
 export interface Photo extends Id { image: string }
 /** Créneau de la semaine type. Chaque modification crée une version valable à partir d'une semaine : le passé ne bouge pas. */

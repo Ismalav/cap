@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { dateLongue, type Jour } from "../core/dates";
+import { nomMoment } from "../core/repas";
 import type { Repas as UnRepas } from "../core/types";
 import { useVue } from "../store/store";
 import { BoutonRepas, COULEUR_REPAS, Etoiles, FicheRepas, FormulaireRepas } from "../ui/FichesRepas";
@@ -18,7 +19,7 @@ function LigneRepas({ repas, photo, ouvrir }: { repas: UnRepas; photo?: string; 
     <li>
       <button onClick={ouvrir}>
         {photo && <img src={photo} alt="" loading="lazy" />}
-        <span className="repas-texte"><strong>{repas.nom}</strong>{repas.description && <small>{repas.description}</small>}</span>
+        <span className="repas-texte">{repas.moment && <small>{nomMoment(repas.moment)}</small>}<strong>{repas.nom}</strong>{repas.description && <small>{repas.description}</small>}</span>
         {repas.note && <Etoiles note={repas.note} />}
       </button>
     </li>
