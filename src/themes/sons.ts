@@ -66,15 +66,15 @@ const BLEUE: Banque = {
 };
 /** Voix : trois ondes un peu désaccordées qui montent lentement. */
 const voix = (t: number, f: number, force: number, duree: number) => { for (const k of [0.995, 1, 1.006]) { const c = ctx!, o = c.createOscillator(), p = c.createBiquadFilter(); o.type = "sawtooth"; o.frequency.value = f * k; p.type = "lowpass"; p.frequency.value = 900; p.Q.value = 2; o.connect(p).connect(enveloppe(c, t, force / 3, duree * 0.35, duree)); o.start(t); o.stop(t + duree + 0.05); } };
-/** Le piano grave et les cordes d'un carton de titre. */
+/** Le piano grave et le tambour d'un palier. */
 const choc = (t: number, force: number) => { tambour(t, force); for (const f of [55, 82.4, 110]) piano(t, f, force * 0.4, 1); };
 const tampon = (t: number, force: number) => { onde(t, "sine", 170, force, 0.1, 60); souffle(t, 0.05, 1600, 500, force); };
 const VOIX = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
 const ENCRE: Banque = {
-  coupe(t) { choc(t, 0.6); tampon(t + 0.23, 0.6); souffle(t + 0.45, 0.2, 900, 3600, 0.22); },
+  coupe() {},
   coche(t, n) { tampon(t, 0.75); piano(t + 0.06, VOIX[Math.min(n, 7)] * 2, 0.32); voix(t + 0.06, VOIX[Math.min(n, 7)], 0.34, 1); },
   decoche(t) { tampon(t, 0.4); },
-  ouvre(t) { tampon(t, 0.3); souffle(t + 0.03, 0.12, 1800, 3800, 0.12); },
+  ouvre(t) { souffle(t, 0.12, 1800, 3800, 0.1); },
   palier(t) { [0, 0.18, 0.36].forEach((d, i) => choc(t + d, 0.5 + i * 0.2)); [110, 220, 329.63, 440, 493.88, 659.25].forEach((f, i) => voix(t + 0.5 + i * 0.12, f, 0.34, 3.4 - i * 0.12)); choc(t + 1.6, 0.6); },
 };
 const BANQUES: Partial<Record<Habillage, Banque>> = { nuit: NUIT, bleue: BLEUE, encre: ENCRE };

@@ -1,7 +1,7 @@
 // Les cases de la planche. Une case montre une gravure recadrée ; elle glisse lentement, puis coupe net vers un autre cadrage.
 // Par-dessus, une étoile au pinceau en vraie 3D.
 import * as THREE from "three";
-import { cos, doux, extrude, groupe, m, type NomScene, PI, type Scene3D, sin } from "../outils3d";
+import { cos, extrude, groupe, m, type NomScene, PI, type Scene3D, sin } from "../outils3d";
 import { IMAGES, type NomImage } from "./images";
 
 /** Un cadrage : image, centre (0 à 1, y vers le bas) et hauteur visible (1 = toute l'image). */
@@ -14,17 +14,16 @@ function texture(n: NomImage) {
 }
 interface Case { x: number; y: number; w: number; h: number; plans: Plan[]; duree: number; depart: number }
 function poserCase(c: Case) {
-  const u = { t: { value: texture(c.plans[0][0]) }, cadre: { value: new THREE.Vector4(0, 0, 1, 1) }, neg: { value: 0 } };
-  const k = new THREE.ShaderMaterial({ uniforms: u, vertexShader: "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: "uniform sampler2D t; uniform vec4 cadre; uniform float neg; varying vec2 v; void main(){ vec3 c = texture2D(t, clamp(cadre.xy + v * cadre.zw, 0., 1.)).rgb; gl_FragColor = vec4(mix(c, 1. - c, neg), 1.); }" });
-  const o = m(new THREE.PlaneGeometry(1, 1), k); o.scale.set(c.w, c.h, 1);
+  const u = { t: { value: texture(c.plans[0][0]) }, cadre: { value: new THREE.Vector4(0, 0, 1, 1) } };
+  const k = new THREE.ShaderMaterial({ uniforms: u, vertexShader: "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: "uniform sampler2D t; uniform vec4 cadre; varying vec2 v; void main(){ vec3 c = texture2D(t, clamp(cadre.xy + v * cadre.zw, 0., 1.)).rgb; gl_FragColor = vec4(c, 1.); }" });
+  const o = m(new THREE.PlaneGeometry(1, 1), k); o.scale.set(c.w, c.h, 1); o.position.set(c.x, c.y, 0);
   return { o, bouger(t: number) {
     const n = Math.floor(t / c.duree + c.depart), f = (t / c.duree + c.depart) % 1, [nom, cx, cy, ht] = c.plans[n % c.plans.length], tex = texture(nom), i = tex.image as HTMLImageElement | undefined;
     u.t.value = tex; const ratio = i?.width ? i.width / i.height : 1, zoom = 1.08 - f * 0.14;
     // le cadre garde les proportions de la case et ne sort jamais de l'image
     let vh = Math.min(1, ht * zoom), vw = (vh * c.w) / c.h / ratio; if (vw > 1) { vh /= vw; vw = 1; }
     const x = Math.min(1 - vw, Math.max(0, cx - vw / 2 + (f - 0.5) * 0.04 * (n % 2 ? 1 : -1))), y = Math.min(1 - vh, Math.max(0, 1 - cy - vh / 2));
-    u.cadre.value.set(x, y, vw, vh); u.neg.value = f < 0.028 && t > 1 ? 1 : 0;
-    const a = doux((t - 0.12 - c.depart * 0.5) / 0.45), sens = c.depart * 10 % 2 < 1 ? 1 : -1; o.position.set(c.x, c.y + (1 - a) * sens * 6, 0);
+    u.cadre.value.set(x, y, vw, vh);
   } };
 }
 /** L'étoile au pinceau : quatre branches de papier découpé, cernées d'un trait irrégulier. */
@@ -52,9 +51,9 @@ function planche(grande: Plan[], petites: [Plan[], Plan[], Plan[]]): Scene3D {
       else { const h0 = H * 0.6, h = H - h0 - e, w = (W - 2 * e) / 3; cases.push({ x: 0, y: H / 2 - h0 / 2, w: W, h: h0, plans: grande, duree: 6.2, depart: 0 }); petites.forEach((plans, i) => cases.push({ x: -W / 2 + w / 2 + i * (w + e), y: -H / 2 + h / 2, w, h, plans, duree: 4.3 + i * 0.9, depart: 0.13 + i * 0.1 })); taille = W * 0.17; porte.position.set(W / 2 - w - e / 2, H / 2 - h0 - e / 2, 0.4); }
       l = cases.map(poserCase); g.add(...l.map((c) => c.o));
     },
-    bouger(t) { l.forEach((c) => c.bouger(t)); const k = doux((t - 0.75) / 0.35); porte.scale.setScalar(Math.max(0.001, taille * k * (1 + (1 - k) * 2))); etoile.rotation.set(sin(t * 0.5) * 0.3, sin(t * 0.8) * 0.75, sin(t * 0.3) * 0.2); } };
+    bouger(t) { l.forEach((c) => c.bouger(t)); porte.scale.setScalar(taille); etoile.rotation.set(sin(t * 0.5) * 0.3, sin(t * 0.8) * 0.75, sin(t * 0.3) * 0.2); } };
 }
-/** Plein écran : une page entière de cases claque autour du chiffre. */
+/** Plein écran : une page entière de cases autour du chiffre. */
 function palier(): Scene3D {
   const plans: Plan[] = [P.ange, P.oeil, P.astre, P.portrait, P.cavaliers, P.epee, P.fleur, P.regard, P.lumiere], g = new THREE.Group(), e = pinceau(0.045); let l: ReturnType<typeof poserCase>[] = [], fait = 0;
   return { objet: groupe(g, e), plein: true,

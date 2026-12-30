@@ -27,13 +27,13 @@
   nav a { gap: 0; border-radius: 0; border-top: 1.5px solid var(--noir); padding: 8px 0 7px; color: var(--text); font-size: 16px; font-weight: 550; letter-spacing: -.02em; text-transform: uppercase; }
   nav a svg { display: none; } nav a[href="#reglages"] { margin-top: 0; border-bottom: 1.5px solid var(--noir); }
   nav a:hover, nav a[aria-current] { background: var(--noir); color: var(--papier); } nav a:hover { padding-left: 10px; } nav a[aria-current] { font-weight: 700; padding-left: 10px; justify-content: space-between; padding-right: 12px; }
-  nav a[aria-current]::after { content: ""; width: 19px; height: 19px; background: currentColor; mask: var(--etoile-p) center / contain no-repeat; animation: e-tourne .5s var(--vite); }
+  nav a[aria-current]::after { content: ""; width: 19px; height: 19px; background: currentColor; mask: var(--etoile-p) center / contain no-repeat; }
 
   /* En-tête : ligne de crédits, japonais, titre, puis la bande de cases */
   .tete { gap: 0 18px; align-items: flex-end; margin-bottom: 26px; border-top: 1.5px solid var(--noir); } .tete > div:not([class]) { display: contents; }
   .tete p { order: 1; flex: 0 0 100%; margin: 0; padding: 6px 0 7px; border-bottom: 1.5px solid var(--noir); color: var(--text); font-size: 15px; font-weight: 550; }
-  .tete-jp { order: 2; flex: 0 0 100%; font: 700 34px/1 "Zen Kaku Gothic New", "Yu Gothic UI", sans-serif; letter-spacing: .02em; padding-top: 14px; } .tete-jp i { font-style: normal; display: inline-block; animation: e-frappe .01s calc(var(--k) * 45ms + .3s) backwards; }
-  .tete h1 { order: 3; flex: 1; font-size: calc(clamp(54px, 8.4vw, 116px) / var(--zoom, 1)); line-height: .84; margin: 6px 0 15px -.05em; animation: e-monte .5s .1s var(--vite) backwards; } .tete-semaine h1, .tete-video h1, .tete-voyage h1 { font-size: clamp(46px, 6.3vw, 86px); }
+  .tete-jp { order: 2; flex: 0 0 100%; font: 700 34px/1 "Zen Kaku Gothic New", "Yu Gothic UI", sans-serif; letter-spacing: .02em; padding-top: 14px; } .tete-jp i { font-style: normal; display: inline-block; }
+  .tete h1 { order: 3; flex: 1; font-size: calc(clamp(54px, 8.4vw, 116px) / var(--zoom, 1)); line-height: .84; margin: 6px 0 15px -.05em; } .tete-semaine h1, .tete-video h1, .tete-voyage h1 { font-size: clamp(46px, 6.3vw, 86px); }
   .tete-accueil h1 span + span { font-size: .47em; letter-spacing: -.04em; white-space: nowrap; }
   .tete > :is(button, .rang, .bouton) { order: 4; margin-bottom: 17px; }
   .scene { order: 5; flex: 0 0 100%; height: 218px; border-block: 1.5px solid var(--noir); padding: 9px 0; box-sizing: content-box; } .scene { height: clamp(130px, 21vh, 218px); } .tete-accueil .scene { height: clamp(150px, 25vh, 300px); } .scene canvas { width: 100%; height: 100%; display: block; }
@@ -55,7 +55,7 @@
   .tache { padding: 17px 8px 17px 12px; gap: 18px; } .tache:focus-visible { outline-offset: -5px; outline-color: currentColor; }
   .coche { width: 52px; height: 52px; border: 0; border-radius: 0; background: currentColor !important; color: inherit !important; mask: var(--etoile-p) center / contain no-repeat; animation: none !important; transition: rotate .5s var(--vite), scale .3s var(--vite); } .coche svg { display: none; } .tache:hover .coche { rotate: 45deg; } .tache[aria-pressed="true"] .coche { rotate: 180deg; scale: 1.12; }
   .tache-t strong { font-weight: 600; font-size: 27px; line-height: 1.05; letter-spacing: -.04em; text-transform: uppercase; } .tache-t small { color: inherit; }
-  .streak { min-width: 104px; padding: 0 12px 0 0; border-radius: 0; } .streak b { font-weight: 560; font-size: 60px; line-height: .8; letter-spacing: -.075em; animation: e-monte .35s var(--vite); } .streak small { margin-top: 7px; color: inherit; } .streak:hover b { text-decoration-thickness: 4px; } .taches li:has(.tache[aria-pressed="true"]) .streak { text-shadow: 0 0 7px #0c0c0c, 0 0 7px #0c0c0c, 0 0 3px #0c0c0c; }
+  .streak { min-width: 104px; padding: 0 12px 0 0; border-radius: 0; } .streak b { font-weight: 560; font-size: 60px; line-height: .8; letter-spacing: -.075em; } .streak small { margin-top: 7px; color: inherit; } .streak:hover b { text-decoration-thickness: 4px; } .taches li:has(.tache[aria-pressed="true"]) .streak { text-shadow: 0 0 7px #0c0c0c, 0 0 7px #0c0c0c, 0 0 3px #0c0c0c; }
   .case { border-radius: 0; border-color: currentColor; } .cagnotte strong { font-weight: 650; font-size: 18px; }
   .a-regler, .replacer { background: var(--noir); color: var(--papier); --text: #efefec; --text-2: #cfcfca; border-radius: 0; } .replacer h2 { border: 0; padding: 0; } .a-regler .bouton, .replacer .bouton { box-shadow: inset 0 0 0 1.5px var(--papier); } .replacer .principal { background: var(--papier); color: #0c0c0c; }
   .bloc-rose { margin-top: 0; }
@@ -67,7 +67,7 @@
 
   /* Objectifs */
   .onglets { gap: 0; border-block: 1.5px solid var(--noir); } .onglets a { border-radius: 0; padding: 8px 18px; font-size: 17px; font-weight: 550; color: var(--text); border-right: 1.5px solid var(--noir); } .onglets a:hover { background: #fff; } .onglets a[aria-current] { background: var(--noir); color: var(--papier); } .onglets i { display: none; }
-  .grand b { font-weight: 560; font-size: 210px; line-height: .73; letter-spacing: -.09em; border: 0; padding: 0; margin-left: -10px; animation: e-monte .5s var(--vite); } .grand span { font-weight: 600; font-size: 21px; letter-spacing: -.02em; } .grand em { font: 14px var(--titre); }
+  .grand b { font-weight: 560; font-size: 210px; line-height: .73; letter-spacing: -.09em; border: 0; padding: 0; margin-left: -10px; } .grand span { font-weight: 600; font-size: 21px; letter-spacing: -.02em; } .grand em { font: 14px var(--titre); }
   .paliers span { border-radius: 0; box-shadow: inset 0 0 0 1.5px #a8a8a3; } .paliers .atteint { box-shadow: none; background: var(--noir); color: var(--papier); --text-2: #d6d6d1; }
   .cal-j { border-radius: 0; box-shadow: inset 0 0 0 1px #c4c4bf; } .cal-j.fait { background: var(--noir); color: var(--papier); box-shadow: none; } .cal-j.joker { color: #0c0c0c; font-weight: 700; box-shadow: inset 0 0 0 1.5px #0c0c0c; background: repeating-linear-gradient(135deg, #a8a8a3 0 1.5px, transparent 1.5px 6px); } .cal-j.repos, .cal-j.pause { background: #dfdfda; box-shadow: none; } .cal-j.rattrapable, .cal-j.ouvert { box-shadow: inset 0 0 0 3px var(--noir); color: var(--text); }
   .pastilles button { border-radius: 0; }
@@ -108,15 +108,7 @@
     .tache { gap: 12px; padding-left: 8px; } .coche { width: 44px; height: 44px; } .tache-t strong { font-size: 21px; } .streak { min-width: 78px; } .streak b { font-size: 50px; } .grand b { font-size: 150px; } .pot > b { font-size: 62px; }
   }
 }
-/* Changement de page : deux cartons de titre, comme au début d'un épisode (ajoutés au corps du document) */
-.coupe.coupe-encre { inset: 0; rotate: none; overflow: hidden; font-family: "Host Grotesk Variable", sans-serif; animation: e-ouvre .7s linear both; }
-.coupe.coupe-encre b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 600; letter-spacing: -.06em; line-height: .8; white-space: nowrap; text-transform: uppercase; background: #0c0c0c; color: #efefec; }
-.coupe.coupe-encre b:first-child { font-family: "Zen Kaku Gothic New", sans-serif; letter-spacing: 0; } .coupe.coupe-encre b:last-child { background: #efefec; color: #0c0c0c; animation: e-carton .7s steps(1) both; }
 .trait-p { position: fixed; z-index: 25; pointer-events: none; background: #0c0c0c; border-radius: 45% 20% 55% 25%; }
-@keyframes e-ouvre { 0%, 64% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); animation-timing-function: cubic-bezier(.7,0,.2,1); } 100% { clip-path: polygon(0 0, 100% 0, 100% 0, 0 0); } }
-@keyframes e-carton { 0% { visibility: hidden; } 34% { visibility: visible; } 100% { visibility: visible; } }
-@keyframes e-tourne { from { rotate: -180deg; scale: 0; } }
-@keyframes e-frappe { from { opacity: 0; } }
 @keyframes e-monte { from { clip-path: inset(0 0 100% 0); translate: 0 45%; } to { clip-path: inset(-10% -10% -20% -10%); } }
 @keyframes e-case { from { scale: 1.5; opacity: 0; } }
 @keyframes e-fenetre { from { clip-path: inset(50% 0); } to { clip-path: inset(-10px); } }
